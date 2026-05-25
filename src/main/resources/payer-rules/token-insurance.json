@@ -1,0 +1,125 @@
+{
+  "payerCode": "TOKEN_INSURANCE",
+  "payerName": "Token Insurance",
+  "portalType": "TOKEN_PORTAL",
+  "description": "Baseline insurance portal checklist for standard inpatient claim submission.",
+  "requiredDocuments": [
+    {
+      "code": "DISCHARGE_SUMMARY",
+      "name": "Discharge Summary",
+      "mandatory": true,
+      "blocking": true,
+      "weight": 20
+    },
+    {
+      "code": "FINAL_HOSPITAL_BILL",
+      "name": "Final Hospital Bill",
+      "mandatory": true,
+      "blocking": true,
+      "weight": 25
+    },
+    {
+      "code": "DETAILED_BILL_BREAKUP",
+      "name": "Detailed Bill Breakup",
+      "mandatory": true,
+      "blocking": false,
+      "weight": 15
+    },
+    {
+      "code": "PHARMACY_BILL",
+      "name": "Pharmacy Bill",
+      "mandatory": true,
+      "blocking": false,
+      "weight": 10
+    },
+    {
+      "code": "LAB_REPORTS",
+      "name": "Lab Bill / Investigation Reports",
+      "mandatory": true,
+      "blocking": false,
+      "weight": 10
+    },
+    {
+      "code": "DOCTOR_PRESCRIPTION",
+      "name": "Doctor Prescription",
+      "mandatory": true,
+      "blocking": false,
+      "weight": 10
+    },
+    {
+      "code": "CLAIM_FORM",
+      "name": "Insurance Claim Form",
+      "mandatory": true,
+      "blocking": true,
+      "weight": 10
+    }
+  ],
+  "dateValidationRules": [
+    {
+      "code": "ALL_DOCUMENTS_MUST_HAVE_DATE",
+      "name": "Every submitted document must have a readable document date",
+      "severity": "BLOCKING"
+    },
+    {
+      "code": "ADMISSION_NOTE_DATE_NOT_AFTER_ADMISSION_DATE",
+      "name": "Admission note date must be on or before admission date",
+      "severity": "BLOCKING"
+    },
+    {
+      "code": "DISCHARGE_SUMMARY_DATE_NOT_BEFORE_ADMISSION_DATE",
+      "name": "Discharge summary date must not be before admission date",
+      "severity": "BLOCKING"
+    },
+    {
+      "code": "DISCHARGE_SUMMARY_DATE_NOT_BEFORE_ADMISSION_NOTE",
+      "name": "Discharge summary date must not be before admission note date",
+      "severity": "BLOCKING"
+    },
+    {
+      "code": "BILL_DATE_NOT_BEFORE_ADMISSION_DATE",
+      "name": "Final bill date must not be before admission date",
+      "severity": "BLOCKING"
+    },
+    {
+      "code": "PHARMACY_LAB_DATES_WITHIN_STAY",
+      "name": "Pharmacy and lab document dates should fall between admission and discharge",
+      "severity": "WARNING"
+    }
+  ],
+  "validationRules": [
+    "Patient name must match across documents",
+    "Admission and discharge dates must be consistent",
+    "Final bill amount must match claim amount",
+    "Mandatory documents must be present before portal submission"
+  ],
+  "dependencyValidationRules": [
+    {
+      "code": "PHARMACY_REQUIRES_PRESCRIPTION",
+      "name": "Pharmacy bill must have associated doctor's prescription",
+      "ifDocumentPresent": "PHARMACY_BILL",
+      "thenDocumentRequired": "DOCTOR_PRESCRIPTION",
+      "severity": "BLOCKING"
+    },
+    {
+      "code": "LAB_BILL_REQUIRES_REPORTS",
+      "name": "Lab bill must have associated investigation reports",
+      "ifDocumentPresent": "LAB_REPORTS",
+      "thenDocumentRequired": "LAB_REPORTS",
+      "severity": "WARNING"
+    },
+    {
+      "code": "FINAL_BILL_REQUIRES_BREAKUP",
+      "name": "Final hospital bill must have detailed bill breakup",
+      "ifDocumentPresent": "FINAL_HOSPITAL_BILL",
+      "thenDocumentRequired": "DETAILED_BILL_BREAKUP",
+      "severity": "BLOCKING"
+    },
+    {
+      "code": "SURGERY_REQUIRES_OT_NOTES",
+      "name": "Surgery claim must have operation theatre notes",
+      "ifClaimHasProcedure": true,
+      "thenDocumentRequired": "OPERATION_THEATRE_NOTES",
+      "severity": "BLOCKING"
+    }
+  ]
+}
